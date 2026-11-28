@@ -41,7 +41,13 @@
             <h2>Pro Registration Form</h2>
             <p class="form-subtitle">Fill in your professional details below to submit your application for review.</p>
 
-            <form id="proRegisterForm" >
+            <!-- Dynamic Error Alert Box -->
+            <div id="formErrorAlert" class="form-alert-error" style="display: none;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="formErrorText">Please check your internet connection and try again.</span>
+            </div>
+
+            <form id="proRegisterForm" novalidate>
                 
                 <!-- Personal / Business Details -->
                 <div class="form-group-grid">
@@ -51,7 +57,7 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="category">Primary Service Category </label>
+                        <label for="category">Primary Service Category *</label>
                         <select id="category" required>
                             <option value="">Select your category...</option>
                             <option value="solar">Solar Installation & Inverters</option>
@@ -77,6 +83,14 @@
                         <label for="whatsappNumber">WhatsApp Number *</label>
                         <input type="tel" id="whatsappNumber" required placeholder="e.g. +234 800 000 0000">
                     </div>
+                </div>
+
+                <!-- Email Address Field -->
+                <div class="form-field" id="emailFieldContainer">
+                    <label for="emailAddress">Email Address *</label>
+                    <input type="email" id="emailAddress" required placeholder="e.g. yourname@gmail.com">
+                    <small class="help-text">We will email you when your registration is approved.</small>
+                    <div class="field-error-msg" id="emailErrorMsg"><i class="fa-solid fa-circle-exclamation"></i> Please enter a valid email address</div>
                 </div>
 
                 <div class="form-field">
@@ -109,6 +123,18 @@
         </div>
     </section>
 
+    <!-- Success Modal Pop-up -->
+    <div id="successModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-icon-box">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 id="modalTitle">Registration Received</h3>
+            <p>Registration received! You will be notified once your registration has been approved.</p>
+            <button type="button" id="modalDoneBtn" class="btn-done"><i class="fa-solid fa-check"></i> Done</button>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="footer">
         <div class="container text-center">
@@ -118,6 +144,5 @@
 
     <script src="js/script.js"></script>
     <script src="js/mobile-bridge.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>

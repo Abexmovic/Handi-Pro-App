@@ -739,9 +739,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Registration Form handler
   const regForm = document.getElementById("proRegisterForm");
+  const successModal = document.getElementById("successModal");
+  const modalDoneBtn = document.getElementById("modalDoneBtn");
+  const formErrorAlert = document.getElementById("formErrorAlert");
+  const formErrorText = document.getElementById("formErrorText");
+  const emailInput = document.getElementById("emailAddress");
+  const emailFieldContainer = document.getElementById("emailFieldContainer");
+
+  function validateEmail(email) {
+    return String(email)
+      .toLowerCase()
+      .trim()
+      .match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+  }
+
+  if (emailInput && emailFieldContainer) {
+    emailInput.addEventListener("input", () => {
+      emailFieldContainer.classList.remove("has-error");
+    });
+  }
+
+  if (modalDoneBtn && successModal && regForm) {
+    modalDoneBtn.addEventListener("click", () => {
+      successModal.classList.remove("active");
+      regForm.reset();
+      window.location.href = "index.html";
+    });
+  }
+
   if (regForm) {
     regForm.addEventListener("submit", async function (event) {
       event.preventDefault();
+
+      // Clear previous error states
+      if (formErrorAlert) formErrorAlert.style.display = "none";
+      if (emailFieldContainer) emailFieldContainer.classList.remove("has-error");
+
+      // Validate Email
+      const emailVal = emailInput ? emailInput.value.trim() : "";
+      if (!emailVal || !validateEmail(emailVal)) {
+        if (emailFieldContainer) {
+          emailFieldContainer.classList.add("has-error");
+        }
+        if (emailInput) emailInput.focus();
+        return;
+      }
 
       const submitBtn = regForm.querySelector('button[type="submit"]');
       if (submitBtn) {
@@ -764,6 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("fullName")?.value ||
             document.getElementById("full_name")?.value ||
             "",
+          email: emailVal,
           phone:
             document.getElementById("phoneNumber")?.value ||
             document.getElementById("phone")?.value ||
@@ -780,7 +823,11 @@ document.addEventListener("DOMContentLoaded", () => {
           const { error } = await supabaseClient
             .from("providers")
             .insert([formData]);
-          if (!error) submitted = true;
+          if (!error) {
+            submitted = true;
+          } else {
+            console.warn("Client insert error, falling back to REST:", error.message);
+          }
         }
 
         if (!submitted) {
@@ -797,18 +844,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (!response.ok) {
             const errRes = await response.json();
-            throw new Error(errRes.message || "Failed to submit");
+            throw new Error(errRes.message || "Failed to submit application");
           }
         }
 
-        alert(
-          "Registration submitted successfully! Your profile will appear on the website once verified by the admin."
-        );
-        regForm.reset();
+        // Show styled success modal
+        if (successModal) {
+          successModal.classList.add("active");
+        } else {
+          alert("Registration received! You will be notified once your registration has been approved.");
+          regForm.reset();
+          window.location.href = "index.html";
+        }
+
         loadVerifiedProviders();
       } catch (err) {
         console.error("Submission Error:", err);
-        alert("Submission failed: " + err.message);
+        if (formErrorAlert) {
+          if (formErrorText) {
+            formErrorText.innerText = "Submission failed. Please check your internet connection and try again.";
+          }
+          formErrorAlert.style.display = "flex";
+          formErrorAlert.scrollIntoView({ behavior: "smooth" });
+        } else {
+          alert("Submission failed. Please check your internet connection and try again.");
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
