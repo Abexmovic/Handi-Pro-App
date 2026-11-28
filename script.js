@@ -997,6 +997,7 @@ function initVideoSlider() {
         if (entry.isIntersecting) {
           isOffScreen = false;
           if (currentVideo && !isManuallyPaused) {
+            currentVideo.muted = true;
             currentVideo.play().catch(() => {});
             resetAutoPlayTimer();
           }
@@ -1006,10 +1007,19 @@ function initVideoSlider() {
           clearTimeout(autoPlayTimer);
         }
       });
-    }, { threshold: 0.35 });
+    }, { threshold: 0.15 });
 
     observer.observe(slider);
   }
+
+  // Fallback: Enable playback on first user touch anywhere if WebView blocked initial autoplay
+  document.addEventListener("touchstart", function unlockAudioVideo() {
+    const activeVideo = slides[currentIndex]?.querySelector("video");
+    if (activeVideo && activeVideo.paused && !isManuallyPaused && !isOffScreen) {
+      activeVideo.muted = true;
+      activeVideo.play().catch(() => {});
+    }
+  }, { once: true, passive: true });
 
   // Start with first slide
   goToSlide(0);
