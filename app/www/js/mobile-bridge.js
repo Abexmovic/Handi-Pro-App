@@ -95,9 +95,11 @@ function setupNativeMediaUpload() {
     const nativeBtn = document.createElement('button');
     nativeBtn.type = 'button';
     nativeBtn.className = 'btn btn-secondary';
-    nativeBtn.style.marginTop = '8px';
+    nativeBtn.style.marginTop = '12px';
+    nativeBtn.style.width = '100%';
     nativeBtn.style.display = 'inline-flex';
     nativeBtn.style.alignItems = 'center';
+    nativeBtn.style.justifyContent = 'center';
     nativeBtn.style.gap = '8px';
     nativeBtn.innerHTML = '<i class="fa-solid fa-camera"></i> Take Photo or Pick from Gallery';
 
@@ -120,6 +122,9 @@ function setupNativeMediaUpload() {
           dt.items.add(file);
           profileInput.files = dt.files;
 
+          // Trigger change event to refresh custom preview thumbnail
+          profileInput.dispatchEvent(new Event('change', { bubbles: true }));
+
           nativeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Photo Selected (' + Math.round(blob.size / 1024) + ' KB)';
           nativeBtn.style.borderColor = '#22c55e';
           nativeBtn.style.color = '#22c55e';
@@ -129,6 +134,12 @@ function setupNativeMediaUpload() {
       }
     });
 
-    container.appendChild(nativeBtn);
+    // Place cleanly under dropzone
+    const dropzone = container.querySelector('#profileDropzone');
+    if (dropzone) {
+      dropzone.insertAdjacentElement('afterend', nativeBtn);
+    } else {
+      container.appendChild(nativeBtn);
+    }
   }
 }

@@ -37,8 +37,13 @@
     <!-- Registration Form Section -->
     <section class="reg-form-section container">
         <div class="form-card">
-            <h2>Pro Registration Form</h2>
-            <p class="form-subtitle">Fill in your professional details below to submit your application for review.</p>
+            <div class="form-header-box">
+                <h2>Pro Registration Form</h2>
+                <p class="form-subtitle">Fill in your professional details below to submit your application for review.</p>
+                <div class="form-required-notice">
+                    <span>*</span> Fields marked with an asterisk are required.
+                </div>
+            </div>
 
             <!-- Dynamic Error Alert Box -->
             <div id="formErrorAlert" class="form-alert-error" style="display: none;">
@@ -48,15 +53,75 @@
 
             <form id="proRegisterForm" novalidate>
                 
-                <!-- Personal / Business Details -->
-                <div class="form-group-grid">
-                    <div class="form-field">
-                        <label for="fullName">Full Name or Business Name *</label>
-                        <input type="text" id="fullName" required placeholder="e.g. David Tech Solutions">
+                <!-- SECTION 1: About You -->
+                <fieldset class="form-step-section">
+                    <div class="section-legend">
+                        <span class="step-badge">1</span>
+                        <div class="section-legend-text">
+                            <h3><i class="fa-solid fa-user"></i> About You</h3>
+                        </div>
                     </div>
 
-                    <div class="form-field">
-                        <label for="category">Primary Service Category *</label>
+                    <div class="form-field" id="fieldContainer_fullName">
+                        <label for="fullName">Full Name or Business Name <span class="req-star">*</span></label>
+                        <input type="text" id="fullName" required placeholder="e.g. David Tech Solutions">
+                        <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please enter your full name or business name.</div>
+                    </div>
+                </fieldset>
+
+                <!-- SECTION 2: How Customers Reach You -->
+                <fieldset class="form-step-section">
+                    <div class="section-legend">
+                        <span class="step-badge">2</span>
+                        <div class="section-legend-text">
+                            <h3><i class="fa-solid fa-address-book"></i> How Customers Reach You</h3>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number and WhatsApp Number side-by-side on desktop -->
+                    <div class="form-group-grid">
+                        <div class="form-field" id="fieldContainer_phoneNumber">
+                            <label for="phoneNumber">Phone Number (For direct calls) <span class="req-star">*</span></label>
+                            <input type="tel" id="phoneNumber" required placeholder="e.g. +234 800 000 0000">
+                            <small class="help-text">Customers will call you directly on this number.</small>
+                            <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please enter your phone number.</div>
+                        </div>
+
+                        <div class="form-field" id="fieldContainer_whatsappNumber">
+                            <label for="whatsappNumber">WhatsApp Number <span class="req-star">*</span></label>
+                            <input type="tel" id="whatsappNumber" required placeholder="e.g. +234 800 000 0000">
+                            <small class="help-text">Customers will chat with you on this number.</small>
+                            <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please enter your WhatsApp number.</div>
+                        </div>
+                    </div>
+
+                    <!-- Email Address Field -->
+                    <div class="form-field" id="emailFieldContainer">
+                        <label for="emailAddress">Email Address <span class="req-star">*</span></label>
+                        <input type="email" id="emailAddress" required placeholder="e.g. yourname@gmail.com">
+                        <small class="help-text">We will email you when your registration is approved.</small>
+                        <div class="field-error-msg" id="emailErrorMsg"><i class="fa-solid fa-circle-exclamation"></i> Please enter a valid email address.</div>
+                    </div>
+
+                    <div class="form-field" id="fieldContainer_location">
+                        <label for="location">Operating Area / City <span class="req-star">*</span></label>
+                        <input type="text" id="location" required placeholder="e.g. Lekki, Lagos or Ikeja, Lagos">
+                        <small class="help-text">The area where you take jobs, for example Lekki, Lagos.</small>
+                        <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please enter your operating area or city.</div>
+                    </div>
+                </fieldset>
+
+                <!-- SECTION 3: What You Do -->
+                <fieldset class="form-step-section">
+                    <div class="section-legend">
+                        <span class="step-badge">3</span>
+                        <div class="section-legend-text">
+                            <h3><i class="fa-solid fa-screwdriver-wrench"></i> What You Do</h3>
+                        </div>
+                    </div>
+
+                    <div class="form-field" id="fieldContainer_category">
+                        <label for="category">Primary Service Category <span class="req-star">*</span></label>
                         <select id="category" required>
                             <option value="">Select your category...</option>
                             <option value="solar">Solar Installation & Inverters</option>
@@ -68,56 +133,77 @@
                             <option value="painting">Painter & Wall Finishing</option>
                             <option value="other">Other Repairs / Services</option>
                         </select>
-                    </div>
-                </div>
-
-                <!-- Contact & Location Info -->
-                <div class="form-group-grid">
-                    <div class="form-field">
-                        <label for="phoneNumber">Phone Number (For direct calls) *</label>
-                        <input type="tel" id="phoneNumber" required placeholder="e.g. +234 800 000 0000">
+                        <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please select your primary trade category.</div>
                     </div>
 
-                    <div class="form-field">
-                        <label for="whatsappNumber">WhatsApp Number *</label>
-                        <input type="tel" id="whatsappNumber" required placeholder="e.g. +234 800 000 0000">
+                    <!-- Bio / Experience -->
+                    <div class="form-field" id="fieldContainer_bio">
+                        <label for="bio">Short Description of Your Services <span class="req-star">*</span></label>
+                        <textarea id="bio" rows="4" required placeholder="Describe your experience, specialty services, and working hours..."></textarea>
+                        <small class="help-text">Your experience, the jobs you do best, and your working hours.</small>
+                        <div class="field-error-msg"><i class="fa-solid fa-circle-exclamation"></i> Please provide a short description of your services.</div>
                     </div>
-                </div>
+                </fieldset>
 
-                <!-- Email Address Field -->
-                <div class="form-field" id="emailFieldContainer">
-                    <label for="emailAddress">Email Address *</label>
-                    <input type="email" id="emailAddress" required placeholder="e.g. yourname@gmail.com">
-                    <small class="help-text">We will email you when your registration is approved.</small>
-                    <div class="field-error-msg" id="emailErrorMsg"><i class="fa-solid fa-circle-exclamation"></i> Please enter a valid email address</div>
-                </div>
+                <!-- SECTION 4: Your Photos -->
+                <fieldset class="form-step-section">
+                    <div class="section-legend">
+                        <span class="step-badge">4</span>
+                        <div class="section-legend-text">
+                            <h3><i class="fa-solid fa-camera"></i> Your Photos</h3>
+                        </div>
+                    </div>
 
-                <div class="form-field">
-                    <label for="location">Operating Area / City *</label>
-                    <input type="text" id="location" required placeholder="e.g. Lekki, Lagos or Ikeja, Lagos">
-                </div>
+                    <!-- Profile Picture Upload -->
+                    <div class="form-field" id="profileImageFieldGroup">
+                        <label for="profileImage">Profile Picture</label>
+                        
+                        <!-- Hidden native input kept exactly intact for submit logic -->
+                        <input type="file" id="profileImage" accept="image/*" style="display: none;">
 
-                <!-- Bio / Experience -->
-                <div class="form-field">
-                    <label for="bio">Short Description of Your Services *</label>
-                    <textarea id="bio" rows="4" required placeholder="Describe your experience, specialty services, and working hours..."></textarea>
-                </div>
+                        <!-- Custom Friendly Dropzone -->
+                        <div class="custom-dropzone" id="profileDropzone">
+                            <div class="dropzone-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="dropzone-primary-text">Tap to add a profile photo</div>
+                            <div class="dropzone-sub-text">A clear photo of you or your business logo. Square works best.</div>
+                        </div>
 
-                <!-- Media Upload Placeholders -->
-                <div class="form-field">
-                    <label>Profile Picture (Upload Placeholder)</label>
-                    <input type="file" id="profileImage" accept="image/*" class="file-input">
-                    <small class="help-text">Recommended size: Square 500x500px</small>
-                </div>
+                        <!-- Live Profile Preview Box -->
+                        <div class="preview-container" id="profilePreviewContainer"></div>
+                    </div>
 
-                <div class="form-field">
-                    <label>Portfolio Photos of Past Work (Upload Placeholders)</label>
-                    <input type="file" id="portfolioImages" accept="image/*" multiple class="file-input">
-                    <small class="help-text">You can select multiple photos of past projects</small>
-                </div>
+                    <!-- Portfolio Photos Upload -->
+                    <div class="form-field" id="portfolioImagesFieldGroup">
+                        <label for="portfolioImages">Photos of Your Past Work</label>
+                        
+                        <!-- Hidden native input kept exactly intact for submit logic -->
+                        <input type="file" id="portfolioImages" accept="image/*" multiple style="display: none;">
 
-                <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary btn-full"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+                        <!-- Custom Friendly Dropzone -->
+                        <div class="custom-dropzone" id="portfolioDropzone">
+                            <div class="dropzone-icon">
+                                <i class="fa-solid fa-images"></i>
+                            </div>
+                            <div class="dropzone-primary-text">Tap to add photos of your past work</div>
+                            <div class="dropzone-sub-text">You can pick more than one photo.</div>
+                        </div>
+
+                        <!-- Live Portfolio Previews Container -->
+                        <div class="preview-container" id="portfolioPreviewContainer"></div>
+                    </div>
+                </fieldset>
+
+                <!-- Submit Button Area -->
+                <div class="form-submit-box">
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Application
+                    </button>
+                    <p class="submit-reassurance-text">
+                        <i class="fa-solid fa-shield-halved"></i> Your application will be reviewed before your profile goes live on Handi-pro.
+                    </p>
+                </div>
             </form>
         </div>
     </section>

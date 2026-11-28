@@ -746,6 +746,102 @@ document.addEventListener("DOMContentLoaded", () => {
   const emailInput = document.getElementById("emailAddress");
   const emailFieldContainer = document.getElementById("emailFieldContainer");
 
+  // Custom Dropzones and Previews
+  const profileDropzone = document.getElementById("profileDropzone");
+  const profileFileInput = document.getElementById("profileImage");
+  const profilePreviewContainer = document.getElementById("profilePreviewContainer");
+
+  const portfolioDropzone = document.getElementById("portfolioDropzone");
+  const portfolioFileInput = document.getElementById("portfolioImages");
+  const portfolioPreviewContainer = document.getElementById("portfolioPreviewContainer");
+
+  // Wire Profile dropzone click to native file input
+  if (profileDropzone && profileFileInput) {
+    profileDropzone.addEventListener("click", () => {
+      profileFileInput.click();
+    });
+
+    profileFileInput.addEventListener("change", () => {
+      renderProfilePreview();
+    });
+  }
+
+  function renderProfilePreview() {
+    if (!profilePreviewContainer || !profileFileInput) return;
+    profilePreviewContainer.innerHTML = "";
+
+    const file = profileFileInput.files && profileFileInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const box = document.createElement("div");
+      box.className = "preview-thumb-box round";
+      box.innerHTML = `
+        <img src="${e.target.result}" alt="Profile Preview">
+        <button type="button" class="preview-remove-btn" title="Remove Photo" aria-label="Remove Photo">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `;
+
+      box.querySelector(".preview-remove-btn").addEventListener("click", (evt) => {
+        evt.stopPropagation();
+        profileFileInput.value = "";
+        box.remove();
+      });
+
+      profilePreviewContainer.appendChild(box);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Wire Portfolio dropzone click to native file input
+  if (portfolioDropzone && portfolioFileInput) {
+    portfolioDropzone.addEventListener("click", () => {
+      portfolioFileInput.click();
+    });
+
+    portfolioFileInput.addEventListener("change", () => {
+      renderPortfolioPreviews();
+    });
+  }
+
+  function renderPortfolioPreviews() {
+    if (!portfolioPreviewContainer || !portfolioFileInput) return;
+    portfolioPreviewContainer.innerHTML = "";
+
+    const files = Array.from(portfolioFileInput.files || []);
+    if (files.length === 0) return;
+
+    files.forEach((file, index) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const box = document.createElement("div");
+        box.className = "preview-thumb-box";
+        box.innerHTML = `
+          <img src="${e.target.result}" alt="Work Sample ${index + 1}">
+          <button type="button" class="preview-remove-btn" title="Remove Photo" aria-label="Remove Photo">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+
+        box.querySelector(".preview-remove-btn").addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          // Remove this specific file from DataTransfer
+          const dt = new DataTransfer();
+          const currentFiles = Array.from(portfolioFileInput.files || []);
+          currentFiles.splice(index, 1);
+          currentFiles.forEach((f) => dt.items.add(f));
+          portfolioFileInput.files = dt.files;
+          renderPortfolioPreviews();
+        });
+
+        portfolioPreviewContainer.appendChild(box);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function validateEmail(email) {
     return String(email)
       .toLowerCase()
@@ -753,16 +849,32 @@ document.addEventListener("DOMContentLoaded", () => {
       .match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   }
 
-  if (emailInput && emailFieldContainer) {
-    emailInput.addEventListener("input", () => {
-      emailFieldContainer.classList.remove("has-error");
-    });
-  }
+  // Setup input listeners to clear errors on typing
+  const requiredInputs = [
+    { id: "fullName", containerId: "fieldContainer_fullName" },
+    { id: "phoneNumber", containerId: "fieldContainer_phoneNumber" },
+    { id: "whatsappNumber", containerId: "fieldContainer_whatsappNumber" },
+    { id: "emailAddress", containerId: "emailFieldContainer" },
+    { id: "location", containerId: "fieldContainer_location" },
+    { id: "category", containerId: "fieldContainer_category" },
+    { id: "bio", containerId: "fieldContainer_bio" },
+  ];
+
+  requiredInputs.forEach(({ id, containerId }) => {
+    const el = document.getElementById(id);
+    const cont = document.getElementById(containerId);
+    if (el && cont) {
+      el.addEventListener("input", () => cont.classList.remove("has-error"));
+      el.addEventListener("change", () => cont.classList.remove("has-error"));
+    }
+  });
 
   if (modalDoneBtn && successModal && regForm) {
     modalDoneBtn.addEventListener("click", () => {
       successModal.classList.remove("active");
       regForm.reset();
+      if (profilePreviewContainer) profilePreviewContainer.innerHTML = "";
+      if (portfolioPreviewContainer) portfolioPreviewContainer.innerHTML = "";
       window.location.href = "index.html";
     });
   }
@@ -773,22 +885,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Clear previous error states
       if (formErrorAlert) formErrorAlert.style.display = "none";
-      if (emailFieldContainer) emailFieldContainer.classList.remove("has-error");
+      requiredInputs.forEach(({ containerId }) => {
+        const c = document.getElementById(containerId);
+        if (c) c.classList.remove("has-error");
+      });
 
-      // Validate Email
-      const emailVal = emailInput ? emailInput.value.trim() : "";
-      if (!emailVal || !validateEmail(emailVal)) {
-        if (emailFieldContainer) {
-          emailFieldContainer.classList.add("has-error");
+      // Comprehensive validation with scroll to first invalid field
+      let firstErrorEl = null;
+
+      for (const { id, containerId } of requiredInputs) {
+        const el = document.getElementById(id);
+        const cont = document.getElementById(containerId);
+        const val = el ? el.value.trim() : "";
+
+        let isInvalid = false;
+        if (!val) {
+          isInvalid = true;
+        } else if (id === "emailAddress" && !validateEmail(val)) {
+          isInvalid = true;
         }
-        if (emailInput) emailInput.focus();
+
+        if (isInvalid) {
+          if (cont) cont.classList.add("has-error");
+          if (!firstErrorEl && el) firstErrorEl = el;
+        }
+      }
+
+      if (firstErrorEl) {
+        firstErrorEl.focus();
+        firstErrorEl.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
 
       const submitBtn = regForm.querySelector('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = "Uploading & Submitting...";
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Application...';
       }
 
       try {
@@ -802,18 +934,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const formData = {
-          full_name:
-            document.getElementById("fullName")?.value ||
-            document.getElementById("full_name")?.value ||
-            "",
-          email: emailVal,
-          phone:
-            document.getElementById("phoneNumber")?.value ||
-            document.getElementById("phone")?.value ||
-            "",
+          full_name: document.getElementById("fullName")?.value.trim() || "",
+          email: document.getElementById("emailAddress")?.value.trim() || "",
+          phone: document.getElementById("phoneNumber")?.value.trim() || "",
           category: document.getElementById("category")?.value || "",
-          location: document.getElementById("location")?.value || "",
-          bio: document.getElementById("bio")?.value || "",
+          location: document.getElementById("location")?.value.trim() || "",
+          bio: document.getElementById("bio")?.value.trim() || "",
           image_url: imageUrl,
           is_verified: false, // Requires admin verification in Supabase before appearing on the website
         };
@@ -854,6 +980,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           alert("Registration received! You will be notified once your registration has been approved.");
           regForm.reset();
+          if (profilePreviewContainer) profilePreviewContainer.innerHTML = "";
+          if (portfolioPreviewContainer) portfolioPreviewContainer.innerHTML = "";
           window.location.href = "index.html";
         }
 
@@ -865,14 +993,14 @@ document.addEventListener("DOMContentLoaded", () => {
             formErrorText.innerText = "Submission failed. Please check your internet connection and try again.";
           }
           formErrorAlert.style.display = "flex";
-          formErrorAlert.scrollIntoView({ behavior: "smooth" });
+          formErrorAlert.scrollIntoView({ behavior: "smooth", block: "center" });
         } else {
           alert("Submission failed. Please check your internet connection and try again.");
         }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerText = "Submit Application";
+          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Application';
         }
       }
     });
